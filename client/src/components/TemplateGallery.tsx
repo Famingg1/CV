@@ -27,6 +27,27 @@ const templates = [
     image: techTemplate,
     popular: true,
   },
+  {
+    id: 4,
+    name: "Creative Bold",
+    description: "Eye-catching design for creative industries",
+    image: modernTemplate, // Will be replaced with actual image
+    popular: false,
+  },
+  {
+    id: 5,
+    name: "Corporate Executive",
+    description: "Premium layout for senior-level positions",
+    image: classicTemplate, // Will be replaced with actual image
+    popular: true,
+  },
+  {
+    id: 6,
+    name: "Startup Fresh",
+    description: "Modern, dynamic design for startup culture",
+    image: techTemplate, // Will be replaced with actual image
+    popular: false,
+  },
 ];
 
 export default function TemplateGallery() {

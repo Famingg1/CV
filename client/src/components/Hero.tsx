@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Sparkles, FileText } from "lucide-react";
 import heroImage from "@assets/generated_images/Hero_section_CV_illustration_033b978e.png";
+import { useLocation } from "wouter";
 
 export default function Hero() {
+  const [, setLocation] = useLocation();
+
   return (
     <section className="min-h-screen flex items-center bg-gradient-to-br from-background via-background to-purple-50/30 dark:to-purple-950/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
@@ -24,19 +27,21 @@ export default function Hero() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button 
-                size="lg" 
+              <Button
+                size="lg"
                 className="text-base"
                 data-testid="button-get-started"
+                onClick={() => setLocation("/login")}
               >
                 <FileText className="w-5 h-5 mr-2" />
                 Get Started Free
               </Button>
-              <Button 
-                size="lg" 
-                variant="outline" 
+              <Button
+                size="lg"
+                variant="outline"
                 className="text-base"
                 data-testid="button-upload-cv"
+                onClick={() => setLocation("/onboarding")}
               >
                 Upload Your CV
               </Button>

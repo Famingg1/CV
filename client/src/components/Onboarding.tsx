@@ -3,8 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Upload, CheckCircle2, Sparkles } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function Onboarding() {
+  const [, setLocation] = useLocation();
   const [step, setStep] = useState(1);
   const [cvFile, setCvFile] = useState<File | null>(null);
 
@@ -126,7 +128,9 @@ export default function Onboarding() {
                   Let's start creating your first AI-powered document
                 </p>
               </div>
-              <Button data-testid="button-get-started">Get Started</Button>
+              <Button data-testid="button-get-started" onClick={() => setLocation("/dashboard")}>
+                Get Started
+              </Button>
             </div>
           )}
         </div>

@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Separator } from "@/components/ui/separator";
 import { Sparkles } from "lucide-react";
 import { SiGoogle, SiGithub } from "react-icons/si";
+import { useLocation } from "wouter";
 
 interface AuthFormProps {
   mode: "login" | "signup";
@@ -13,6 +14,7 @@ interface AuthFormProps {
 }
 
 export default function AuthForm({ mode, onToggleMode }: AuthFormProps) {
+  const [, setLocation] = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -20,6 +22,12 @@ export default function AuthForm({ mode, onToggleMode }: AuthFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     console.log(`${mode} submitted:`, { email, password, name });
+    // For now, just redirect to onboarding after signup or dashboard after login
+    if (mode === "signup") {
+      setLocation("/onboarding");
+    } else {
+      setLocation("/dashboard");
+    }
   };
 
   return (

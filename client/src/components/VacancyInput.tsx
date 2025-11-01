@@ -1,15 +1,20 @@
-import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Upload, Palette } from "lucide-react";
+import { useDocument } from "@/contexts/DocumentContext";
 
 export default function VacancyInput() {
-  const [vacancy, setVacancy] = useState("");
-  const [brandColor, setBrandColor] = useState("#8B5CF6");
-  const [companyLogo, setCompanyLogo] = useState<string | null>(null);
+  const {
+    vacancyText,
+    setVacancyText,
+    brandColor,
+    setBrandColor,
+    companyLogo,
+    setCompanyLogo,
+  } = useDocument();
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -39,12 +44,12 @@ export default function VacancyInput() {
               id="vacancy"
               placeholder="Paste the job description here..."
               className="min-h-32 resize-none"
-              value={vacancy}
-              onChange={(e) => setVacancy(e.target.value)}
+              value={vacancyText}
+              onChange={(e) => setVacancyText(e.target.value)}
               data-testid="input-vacancy"
             />
             <p className="text-xs text-muted-foreground">
-              {vacancy.length} characters
+              {vacancyText.length} characters
             </p>
           </div>
 
