@@ -1,0 +1,462 @@
+MotivAI - AI-Powered CV & Motivation Letter Generator
+Build a full-stack web application that helps job seekers create personalized CVs and motivation letters tailored to specific job applications using AI.
+Project Overview
+Type: Full-stack web application with AI integration
+Stack:
+
+Frontend: React 18+ with TypeScript, Tailwind CSS
+Backend: Node.js with Express
+Database: PostgreSQL (for user data and CV content)
+AI: OpenAI GPT-4 or Claude API
+Additional: Web scraping for company colors, PDF generation
+
+Core Features & User Flow
+1. Landing Page
+Design: Modern, playful yet professional (think "modern comfort")
+
+Hero section with clear value proposition: "Create AI-powered CVs and motivation letters that get you hired"
+Template gallery showing 5-6 different CV/letter templates:
+
+Modern Professional
+Creative Bold
+Classic Elegant
+Tech Minimal
+Corporate Executive
+Startup Fresh
+
+
+Each template shows a preview card
+CTA buttons: "Get Started Free" and "Upload Your CV"
+
+2. Authentication Flow
+Simple sign-up/login:
+
+Email + password authentication
+JWT-based session management
+Protected routes for dashboard and editor
+
+3. Onboarding Flow (First-Time Users)
+Step 1: Upload Existing CV
+
+File upload component (PDF, DOCX)
+AI extracts and structures data:
+
+Personal info (name, email, phone, address)
+Work experience (company, role, dates, description)
+Education (institution, degree, dates)
+Skills and certifications
+Languages
+
+
+Display extracted data in editable form for user verification
+Save to user profile database
+
+Step 2: Quick Tour
+
+Show key features: "Add vacancies", "Chat to edit", "Download PDF"
+Skip option available
+
+4. Main Dashboard
+Layout:
+
+Left sidebar: Navigation (New Document, My Documents, Profile Settings)
+Main area: Document list or create new document options
+Create buttons for: "New Motivation Letter" or "New CV"
+
+5. Document Editor (Core Feature)
+Split-Screen Layout:
+LEFT PANEL (Input & Chat):
+
+Top section with input fields:
+
+"Paste Job Vacancy Text" (textarea)
+"Company Logo Upload" (file input, shows preview)
+"Company Color" (color picker with hex input)
+Button: "Auto-detect company colors" (uses websearch)
+
+
+Middle section: Document type toggle
+
+Tab: "Motivation Letter" | "CV"
+
+
+Bottom section: Chat interface
+
+Message history showing AI and user messages
+Input field: "Type your message..."
+Examples of what users can say:
+
+"Add my Python certification to the skills section"
+"Make the tone more enthusiastic"
+"Emphasize my leadership experience"
+"Change the opening paragraph to be more direct"
+
+
+AI responds conversationally and updates document in real-time
+
+
+
+RIGHT PANEL (Live Preview):
+
+Real-time rendered preview of CV or motivation letter
+Shows current selected template with applied styling
+Updates instantly when AI makes changes
+Top bar with:
+
+Template selector dropdown
+"Export PDF" button (purple, prominent)
+Tab switcher: "Motivation Letter" | "CV"
+
+
+
+6. AI Functionality
+Document Generation:
+
+Takes user's master CV data from database
+Analyzes job vacancy text for:
+
+Required skills and qualifications
+Company culture and tone
+Key responsibilities
+Important keywords
+
+
+Intelligently selects relevant experience, skills, and achievements from user's profile
+Generates tailored motivation letter or CV
+Adapts tone based on company type (startup vs corporate vs creative)
+
+Conversational Editing:
+
+User can chat with AI to refine document
+AI understands context: "add my Python cert" → finds certification in user profile → adds to relevant section
+Can update user's master profile from chat: "I completed a new course in X" → AI asks to confirm → adds to profile
+Natural language commands like:
+
+"Make it shorter"
+"Sound more confident"
+"Remove the second paragraph"
+"Highlight my project management skills more"
+
+
+
+Web Search Integration:
+
+When "Auto-detect company colors" clicked:
+
+Extract company name from vacancy text
+Search for company website
+Scrape primary brand color from website
+Apply to document template
+
+
+Fallback: user can manually enter hex color code
+
+7. Template System
+Template Requirements:
+
+Each template is a React component
+Accepts props: userData, documentType, brandColor, companyLogo
+Fully customizable sections
+Print-friendly and PDF-ready styling
+Responsive for preview purposes
+
+Template Variations:
+
+Different layouts (single column, two column, sidebar)
+Various header styles
+Different typography hierarchies
+Color scheme that adapts to brand color input
+
+8. PDF Export
+
+Generate high-quality PDF from rendered template
+Preserve exact styling and layout
+Filename format: "FirstName_LastName_CompanyName_CV.pdf"
+Download directly to user's device
+
+Technical Implementation Details
+Database Schema
+Users Table:
+sql- id (primary key)
+- email
+- password_hash
+- created_at
+- updated_at
+UserProfiles Table:
+sql- id (primary key)
+- user_id (foreign key)
+- full_name
+- email
+- phone
+- address
+- summary
+- extracted_cv_text (full original text)
+- created_at
+- updated_at
+WorkExperience Table:
+sql- id
+- user_profile_id (foreign key)
+- company_name
+- position
+- start_date
+- end_date
+- description
+- location
+Education Table:
+sql- id
+- user_profile_id
+- institution
+- degree
+- field_of_study
+- start_date
+- end_date
+- description
+Skills Table:
+sql- id
+- user_profile_id
+- skill_name
+- proficiency_level
+- category (technical, soft, language, certification)
+Documents Table:
+sql- id
+- user_id
+- document_type (cv, motivation_letter)
+- company_name
+- position_applied
+- vacancy_text
+- generated_content (JSON)
+- template_id
+- brand_color
+- company_logo_url
+- created_at
+- updated_at
+```
+
+### API Endpoints
+
+**Authentication**:
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/auth/logout
+- GET /api/auth/me
+
+**Profile Management**:
+- POST /api/profile/upload-cv (file upload + AI extraction)
+- GET /api/profile/data
+- PUT /api/profile/update
+- POST /api/profile/add-experience
+- POST /api/profile/add-skill
+
+**Document Generation**:
+- POST /api/documents/create (takes vacancy text, returns AI-generated document)
+- GET /api/documents/:id
+- PUT /api/documents/:id/update
+- POST /api/documents/:id/chat (conversational editing)
+- POST /api/documents/:id/export-pdf
+
+**Utility**:
+- POST /api/utils/extract-company-color (websearch for brand colors)
+- POST /api/utils/upload-logo
+
+### AI Integration Strategy
+
+**Model Selection**: Use GPT-4 or Claude Sonnet for best results
+
+**System Prompts**:
+
+For document generation:
+```
+You are an expert career coach and CV writer. You help job seekers create compelling, tailored application documents.
+
+User Profile Data: {user_cv_data}
+Job Vacancy: {vacancy_text}
+Document Type: {cv or motivation_letter}
+
+Task: Create a {document_type} that:
+1. Highlights the most relevant experience and skills from the user's profile
+2. Matches the tone and style appropriate for this company
+3. Incorporates keywords from the job description naturally
+4. Demonstrates clear value proposition
+5. Is genuine and human-sounding, not robotic
+
+Format the output as structured JSON matching our document schema.
+```
+
+For conversational editing:
+```
+You are a helpful assistant helping a user refine their CV or motivation letter.
+
+Current Document: {current_document}
+User Profile: {user_profile}
+Conversation History: {chat_history}
+
+User Request: {user_message}
+
+Task: 
+1. Understand what the user wants to change
+2. Make appropriate edits to the document
+3. If user mentions new information about themselves, ask if they want to add it to their profile
+4. Respond conversationally and confirm changes made
+
+Return: Updated document JSON + conversational response
+Web Scraping for Company Colors
+
+Use Cheerio or Puppeteer to scrape company website
+Extract primary color from:
+
+Meta tags (theme-color)
+CSS variables
+Most prominent colors in logo
+Header/navigation background colors
+
+
+Return hex color code
+Fallback to neutral color if detection fails
+
+PDF Generation
+
+Use library like puppeteer or html-pdf-node
+Render React template component to HTML
+Convert HTML to high-quality PDF
+Optimize for file size and print quality
+
+UI/UX Specifications
+Design System
+Colors:
+
+Primary: Purple (#8B5CF6) - for main CTAs and accents
+Secondary: Soft pink (#F472B6) - for secondary actions
+Background: Light neutral (#F9FAFB)
+Text: Dark gray (#1F2937)
+Document brand color: Dynamic based on company
+
+Typography:
+
+Headings: Inter, bold
+Body: Inter, regular
+Document text: Professional serif or sans-serif based on template
+
+Components:
+
+Buttons: Rounded, shadow on hover, smooth transitions
+Input fields: Clean borders, focus states with primary color
+Chat messages: Bubble style, different colors for user vs AI
+Template cards: Hover effects, shadow elevation
+
+Responsive Design
+
+Mobile: Stack panels vertically, preview below inputs
+Tablet: Flexible layout, sidebar collapses
+Desktop: Full split-screen experience
+
+Loading States
+
+Skeleton loaders for document preview
+Spinning indicator for AI generation
+Progress indicator for PDF export
+Smooth transitions between states
+
+Security & Best Practices
+API Keys:
+
+Store OpenAI/Claude API key in environment variables
+Never expose in client-side code
+
+File Upload Security:
+
+Validate file types (PDF, DOCX only)
+Limit file size (max 10MB)
+Sanitize filenames
+Store in secure cloud storage (AWS S3 or similar)
+
+Data Privacy:
+
+Encrypt sensitive user data
+Clear session on logout
+GDPR-compliant data handling
+User can delete their profile and all data
+
+Rate Limiting:
+
+Limit AI API calls per user (prevent abuse)
+Implement request throttling
+Cache common requests where possible
+
+Development Approach
+Phase 1: Foundation (Days 1-3)
+
+Set up Replit project structure
+Configure database and authentication
+Create basic UI layout with routing
+Implement file upload and storage
+
+Phase 2: AI Integration (Days 4-6)
+
+Integrate OpenAI/Claude API
+Build CV parsing and data extraction
+Implement document generation logic
+Create conversational editing system
+
+Phase 3: Templates & Preview (Days 7-9)
+
+Design and build template components
+Implement live preview system
+Add template selector and customization
+Build PDF export functionality
+
+Phase 4: Polish & Features (Days 10-12)
+
+Implement websearch for company colors
+Add chat interface with history
+Refine UI/UX and animations
+Testing and bug fixes
+
+Testing Requirements
+
+Test AI extraction accuracy with various CV formats
+Verify PDF quality across different templates
+Test conversational editing with complex requests
+Validate company color detection
+Cross-browser testing for preview rendering
+
+Deployment Considerations
+
+Use Replit's deployment for easy hosting
+Set up environment variables properly
+Configure CORS for API access
+Enable HTTPS for production
+Monitor API usage and costs
+
+Success Metrics
+
+CV upload and extraction accuracy > 90%
+Document generation time < 10 seconds
+PDF export success rate > 98%
+User satisfaction with AI-generated content
+Template selection distribution
+
+
+🚀 Zo gebruik je het:
+
+Open een nieuwe Replit project
+Selecteer "Node.js" als template
+Paste deze hele prompt in een nieuw chat met Replit Agent
+Laat Replit Agent het project opbouwen
+
+💡 Pro tips:
+
+Start met Agent mode voor initial setup en architecture
+Switch naar Shell mode als je dependencies moet debuggen
+Vraag Replit om checkpoints te maken na elke major phase
+Test de AI extraction met je eigen CV eerst
+Begin met 2-3 templates, uitbreiden kan later
+
+🎯 Verwacht resultaat:
+Een werkende full-stack applicatie waar je:
+
+CV uploadt → AI extraheert data
+Vacature plakt → AI genereert aangepast document
+In chat praat → Document wordt real-time aangepast
+PDF download → Professioneel eindresultaat
+
+Veel succes! 🚀
